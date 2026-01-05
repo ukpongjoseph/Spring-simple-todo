@@ -1,8 +1,9 @@
 package dev.joseph.todo.controller;
 
 import java.util.List;
-import java.util.Optional;
+// import java.util.Optional;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import dev.joseph.todo.repository.TodoRepository;
 import jakarta.validation.Valid;
@@ -37,13 +39,13 @@ public class TodoController {
     }
 
     @PostMapping("/create")
-    public void createTodo(@Valid TodoModel item){
+    public void createTodo(@Valid @RequestBody TodoModel item){
         repository.createTodo(item);
     }
 
     @GetMapping("/{id}")
-    public Optional<TodoModel> getTodoById(@PathVariable Integer id){
-        return repository.getTodoById(id);
+    public TodoModel getTodoById(@PathVariable Integer id){
+        return repository.getTodoById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "content not found"));
     }
 
     @DeleteMapping("/delete/{id}")
@@ -53,6 +55,6 @@ public class TodoController {
 
     @PutMapping("/update/{id}")
     public String updateTodo(@PathVariable Integer id, @Valid @RequestBody TodoModel item){
-        return repository.updateTodoItem(null, item);
+        return repository.updateTodoItem(id, item);
     }
 }
